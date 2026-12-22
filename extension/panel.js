@@ -17,15 +17,18 @@ $('start').onclick=async()=>{
     if(!name||!peer||name===peer)throw Error('左右に異なる名前を入力してください。');
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     if(!tab?.url?.startsWith('https://'))throw Error('HTTPSの通話タブで開いてください。');
-    const target={tabId:tab.id};
-    const [injected]=await chrome.scripting.executeScript({target,world:'MAIN',files:['bridge.js']});
-    if(!injected?.result)throw Error('すでに設定中です。変更するには一度「解除」してください。');
-    const [started]=await chrome.scripting.executeScript({
-      target:{tabId:tab.id,documentIds:[injected.documentId]},world:'MAIN',
-      func:(n,p)=>window.__soraRoom?.start(n,p),args:[name,peer]
+    const [frame]=await chrome.scripting.executeScript({
+      target:{tabId:tab.id},world:'MAIN',func:installVoiceRoom,args:[name,peer]
     });
-    if(!started?.result)throw Error('中継を開始できません。タブを再読み込みしてください。');
+    const errors={
+      already:'このタブにはパネルがあります。見えない場合は再読み込みしてください。',
+      legacy:'旧版の設定が残っています。旧版をオフにして両方の通話タブを再読み込みしてください。',
+      unsupported:'このページでは音声共有を利用できません。',
+      hidden:'パネルが非表示です。全画面表示を終了して再度お試しください。',
+      failed:'パネルを設置できませんでした。'
+    };
+    if(frame?.result!=='ready')throw Error(errors[frame?.result]||'通話タブにパネルを設置できません。再読み込みしてお試しください。');
     window.close();
-  }catch(e){$('msg').textContent=e.message}
+  }catch(e){$('msg').textContent='起動エラー　'+e.message}
   finally{$('start').disabled=false}
 };

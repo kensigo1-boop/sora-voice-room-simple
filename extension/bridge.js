@@ -1,13 +1,13 @@
-(()=>{
- if(window.__soraRoom)return false;
- let started=false;
- window.__soraRoom={start(name,peer){
- if(started)return false;
- started=true;
+// Chrome copies this entire function into the selected tab in one call.
+function installVoiceRoom(name,peer){
+ const key='__soraRoom072';
+ if(window[key])return 'already';
+ if(window.__soraRoom)return 'legacy';
+ if(!navigator.mediaDevices?.getUserMedia||!navigator.mediaDevices?.getDisplayMedia)return 'unsupported';
  const md=navigator.mediaDevices,original=md.getUserMedia;
  const host=document.createElement('div'),root=host.attachShadow({mode:'closed'});
  host.style.cssText='all:initial;position:fixed;left:12px;top:12px;z-index:2147483647';
- document.documentElement.append(host);
+
  const style=document.createElement('style');
  style.textContent='section{background:#101729;color:white;padding:12px;border:1px solid #485777;border-radius:15px;font:14px/1.6 sans-serif;box-shadow:0 5px 20px #0004}button{font:inherit;color:white;background:#2e405f;border:none;border-radius:8px;padding:6px 10px;margin:6px 4px 0 0;cursor:pointer}button:disabled{opacity:.48}button.on{background:#a93351}b{color:#86ead9}meter{width:70px;margin-left:8px}p{margin:3px 0;font-size:12px;max-width:290px}';
  root.append(style);
@@ -26,10 +26,10 @@
  function close(){
   if(closed)return;closed=true;clearInterval(timer);
   if(md.getUserMedia===mix)md.getUserMedia=original;
-  micOff();stop(cap);streams.forEach(d=>stop(d.stream));ctx?.close();host.remove();delete window.__soraRoom;
+  micOff();stop(cap);streams.forEach(d=>stop(d.stream));ctx?.close();host.remove();delete window[key];
   removeEventListener('pagehide',close);
  }
- end.onclick=close;addEventListener('pagehide',close);
+ end.onclick=close;
  async function mix(options){
   if(!options?.audio)return original.call(md,options);
   if(!armed||closed)throw new DOMException('接続が未完了です','NotAllowedError');
@@ -81,7 +81,15 @@
    clearInterval(timer);stop(cap);ctx?.close();ctx=null;share.disabled=false;label.textContent='共有できません。タブと音声共有を確認';
   }
  };
- return true
- }}
- return true;
-})();
+ try{
+  document.documentElement.append(host);
+  if(!host.isConnected || !box.getClientRects().length){
+   host.remove();return 'hidden'
+  }
+  addEventListener('pagehide',close);
+  window[key]=true;
+  return 'ready'
+ }catch{
+  close();return 'failed'
+ }
+}

@@ -9,14 +9,39 @@ const md=navigator.mediaDevices={getDisplayMedia:async()=>cap=new S(),getUserMed
 const raw=md.getUserMedia;let sources=[];
 global.AudioContext=class{resume(){}close(){}createMediaStreamSource(s){let links=new Set();sources.push(links);return {connect:d=>links.add(d),disconnect:()=>links.clear()}}createAnalyser(){return {}}createMediaStreamDestination(){return {stream:new S()}}};
 const vm=require('node:vm'),fs=require('node:fs');
-const code=fs.readFileSync(__dirname+'/../extension/bridge.js','utf8');
+const read=file=>fs.readFileSync(__dirname+'/../extension/'+file,'utf8');
+const html=read('panel.html');
+const controls=Object.fromEntries(Array.from(html.matchAll(/id="(.*?)"/g),m=>[m[1],{}]));
+controls.side.options=[{},{}];
+for(const [,key,value] of html.matchAll(/<input id="(.*?)" value="(.*?)"/g))controls[key].value=value;
+let visible=true,closed=false,calls=0;
+E.prototype.append=function(el){el.isConnected=true};
+E.prototype.getClientRects=()=>visible?[{}]:[];
+const popup=vm.createContext({
+ document:{getElementById:id=>controls[id]},window:{close(){closed=true}},
+ localStorage:{getItem(){return null}},
+ chrome:{tabs:{query:async()=>[{id:12,url:'https://example.org/'}]},scripting:{
+  async executeScript({target,func,args,world}){
+   calls++;assert.equal(world,'MAIN');assert.equal(target.tabId,12);
+   const install=vm.runInThisContext('('+func.toString()+')');
+   return [{result:install(...args)}]
+  }
+ }}
+});
+for(const [,name] of html.matchAll(/<script src="(.*?)"/g))vm.runInContext(read(name),popup);
 (async()=>{
- for(const [me,peer] of [['A','B'],['B','A']]){
-  els.length=0;sources=[];
-  assert.equal(vm.runInThisContext(code),true);
-  assert(window.__soraRoom.start(me,peer));
-  assert.equal(vm.runInThisContext(code),false);
-  assert.equal(window.__soraRoom.start(me,peer),false);
+ controls.left.value='A';controls.right.value='B';
+ for(const side of ['left','right']){
+  assert.equal(typeof controls.mixer.onclick,"function");assert.equal(typeof controls.start.onclick,"function");
+  controls.side.value=side;closed=false;
+  global.__soraRoom={};await controls.start.onclick();assert.match(controls.msg.textContent,/旧版/);delete global.__soraRoom;
+  visible=false;await controls.start.onclick();assert.match(controls.msg.textContent,/非表示/);assert(!closed);
+  visible=true;els.length=0;sources=[];calls=0;
+  await controls.start.onclick();assert(closed,controls.msg.textContent);assert.equal(calls,1);
+  const peer=side==='left'?'B':'A',me=side==='left'?'A':'B';
+  assert(els.some(e=>e.textContent===peer+' → '+me));
+  await controls.start.onclick();assert.match(controls.msg.textContent,/パネルがあります/);
+  assert.equal(els.filter(e=>e.onclick).length,3);
   const [share,mic,end]=els.filter(e=>e.onclick),click={isTrusted:true};
   await share.onclick({isTrusted:false});assert.equal(md.getUserMedia,raw);
   surface='monitor';await share.onclick(click);assert.equal(cap.a[0].readyState,'ended');
