@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "三つ窓の雑談室 Simple",
+  "version": "0.7.1",
+  "description": "2つの通話タブの音声を相互に中継し、自分のマイクで会話に参加できます。聴く側の左右配置も選べます。",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "panel.html",
+    "default_title": "三つ窓の雑談室 Simple"
+  }
+}
