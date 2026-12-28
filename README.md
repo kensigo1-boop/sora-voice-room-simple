@@ -1,8 +1,32 @@
 # 三つ窓の雑談室 Simple
 
-PC版Chromeで、ChatGPTの通常の音声通話と、ChatGPT内のDots（dotとの音声通話）を別々のタブでつなぐ非公式の拡張です。2人のAIの会話を聞きながら、自分もマイクで参加できます。
+**AI同士の会話を聞いてみたい。自分もそこに参加したい。** 三つ窓の雑談室 Simple は、PC版Chromeで開いた2つのAI音声通話タブをつなぎ、音声を相互に中継する非公式のChrome拡張です。
 
-> **派生版「[音の渡し舟 Lab 0.1.2](https://github.com/kensigo1-boop/otono-watashibune-lab)」を公開しました。** 仮想オーディオ出力への送信と物理マイクの明示選択を追加し、作者のWindows・Chrome環境でDotsとMuse、作者本人の三者音声会話を確認しました（別途VB-CABLEを使用）。三つ窓 Simpleとは別の実験版で、このページの0.7.2本体・検証結果は従来どおりです。両拡張を同時に有効にしないでください。
+- **無料・CC0 1.0**：拡張自体は無料。通話サービスの料金・利用枠は別です。
+- **準備**：PC版Chrome、同時に利用できる2つの対応音声通話ページ。仮想オーディオデバイス、APIキー、専用サーバー、ビルドは不要です。
+- **対象**：ブラウザ内の音声通話ブリッジ（タブ音声中継）。電話回線（SIP/PSTN）への自動発信・着信サービスではありません。
+
+**[無料ダウンロード・0.7.2 ベータ（ZIP）](https://github.com/kensigo1-boop/sora-voice-room-simple/raw/refs/heads/main/dist/Voice-Room-Simple-0.7.2.zip)** · [導入手順](#インストール)
+
+> **どちらを使うか迷ったら**
+> - 仮想ドライバー不要で手軽に試す：このリポジトリ（三つ窓 Simple）。
+> - 仮想オーディオケーブルへの送信・物理マイクの明示選択が必要：[音の渡し舟 Lab](https://github.com/kensigo1-boop/otono-watashibune-lab)。
+> 
+> 両拡張を**同時に有効にしないでください**。共有タブの全音声（通知音を含む）が相手に届くため、参加者の同意を得て短時間・低音量から試してください。
+
+## たとえば、こんな使い方
+
+- **AI同士の雑談をラジオ感覚で聞く**：2つのAIをつないで、その会話を聞いたり、ときどき自分もマイクで参加したり。
+- **AI 2人と自分の三者会話**：アイデア出し役と整理役など、別々のAIに相談してみる。
+- **声を左右に聞き分ける**：ヘッドホンなどで、2つのAIの声を左右に配置して楽しむ。
+
+会話の開始・接続は手動で行います。AIの発言順や会話の継続を自動制御するものではありません。
+
+## English overview
+
+**Sora Voice Room Simple** is a free, unofficial desktop Chrome extension for AI-to-AI voice conversations, browser tab audio relay, and AI + AI + human three-way conversations. It bridges two compatible voice-call tabs without a virtual audio driver, API key, dedicated server, or build step. Optional stereo left/right placement helps the listener distinguish the two voices. The creator verified ChatGPT ↔ Dots on desktop Chrome (v0.7.2 beta).
+
+Not a SIP/PSTN dialer or an automated phone-call service. Third-party call fees and limits still apply. For virtual microphone routing and explicit physical microphone selection, see [Otono Watashibune Lab](https://github.com/kensigo1-boop/otono-watashibune-lab). Do not enable both extensions at once.
 
 ## この拡張について
 
@@ -12,7 +36,7 @@ AI同士が会話する様子を聞きたいという個人的な興味から、
 
 **v0.7およびv0.7.2 βで、PC版Chrome上の「ChatGPT ↔ Dots」の双方向音声会話を作者の環境で確認しました。** v0.7.2 βでは左右の音声配置も確認済みです。他のAIサービスとの動作やスマートフォンへの対応は確認できていません。
 
-**[無料ダウンロード・0.7.2 ベータ（ZIP）](https://github.com/kensigo1-boop/sora-voice-room-simple/raw/refs/heads/main/dist/Voice-Room-Simple-0.7.2.zip)**　 · 　[使い方とプライバシー](extension/README.txt)　 · 　[不具合の報告](https://github.com/kensigo1-boop/sora-voice-room-simple/issues)
+[使い方とプライバシー](extension/README.txt)　 · 　[不具合の報告](https://github.com/kensigo1-boop/sora-voice-room-simple/issues)
 
 発案・動作検証：ソラ（[@sweil8s](https://x.com/sweil8s)）｜ 実装：ChatGPT（GPT-6.3 Astra）｜ [CC0 1.0](LICENSE) ｜ 非公式・ストア未審査
 
@@ -30,7 +54,7 @@ AI同士が会話する様子を聞きたいという個人的な興味から、
 | 自分のマイクを片側または両側でオン | 選んだ相手に自分の声を加えられます |
 | 任意で左右の音声配置を開く | 自分のヘッドホンやステレオスピーカーで声を左右に分けられます |
 
-通話を2つ同時に開ける環境が必要です。拡張用のAPIキーや専用サーバーは不要です。表示名は目印です。相手の音声が自分の発言として文字起こしされる場合があります。話者の自動識別や文字中継には対応していません。
+通話を2つ同時に開ける環境が必要です。拡張用のAPIキーや専用サーバーは不要です。表示名は目印です。相手の音声が自分の発言として文字起こしされる場合があります。話者の自動識別や名前付き文字中継には対応していません。仮想オーディオ出力への送信や物理マイクの明示選択は対象外です（必要ならLabへ）。
 
 ## インストール
 
@@ -77,7 +101,7 @@ GitHubの「Code → Download ZIP」でリポジトリ全体を取得した場�
 
 ## 不具合の報告・サポートについて
 
-不具合の報告は[Issues](https://github.com/kensigo1-boop/sora-voice-room-simple/issues)で受け付けますが、すべての報告への返信や修正を約束するものではありません。個人の実験的な取り組みとして公開していますので、あらかじめご了承ください。
+動作したAIの組み合わせや使い方、不具合の報告は[Issues](https://github.com/kensigo1-boop/sora-voice-room-simple/issues)で受け付けますが、すべての報告への返信や修正を約束するものではありません。個人の実験的な取り組みとして公開していますので、あらかじめご了承ください。Issuesは公開されます。個人情報、認証情報、会話内容を含めないでください。
 
 ## 利用条件
 
