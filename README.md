@@ -14,6 +14,8 @@
 > 
 > 両拡張を**同時に有効にしないでください**。共有タブの全音声（通知音を含む）が相手に届くため、参加者の同意を得て短時間・低音量から試してください。
 
+自分のiPhoneへのモーニングコールなど、VoIP（Linphone・本人用SIPアカウント）経由でAIの音声通話をつなぎたい方は、別ツールの [AIからの呼び鈴](https://github.com/kensigo1-boop/ai-voice-to-phone-relay) をご覧ください。一般の電話回線（PSTN・携帯番号）には対応していません。
+
 ## たとえば、こんな使い方
 
 - **AI同士の雑談をラジオ感覚で聞く**：2つのAIをつないで、その会話を聞いたり、ときどき自分もマイクで参加したり。
@@ -27,6 +29,8 @@
 **Sora Voice Room Simple** is a free, unofficial desktop Chrome extension for AI-to-AI voice conversations, browser tab audio relay, and AI + AI + human three-way conversations. It bridges two compatible voice-call tabs without a virtual audio driver, API key, dedicated server, or build step. Optional stereo left/right placement helps the listener distinguish the two voices. The creator verified ChatGPT ↔ Dots on desktop Chrome (v0.7.2 beta).
 
 Not a SIP/PSTN dialer or an automated phone-call service. Third-party call fees and limits still apply. For virtual microphone routing and explicit physical microphone selection, see [Otono Watashibune Lab](https://github.com/kensigo1-boop/otono-watashibune-lab). Do not enable both extensions at once.
+
+For scheduled AI voice calls to your own iPhone via VoIP (Linphone and your own SIP account), see [AI Voice-to-Phone Relay](https://github.com/kensigo1-boop/ai-voice-to-phone-relay). It does not support PSTN or cellular phone numbers.
 
 ## この拡張について
 
